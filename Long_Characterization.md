@@ -107,6 +107,24 @@ ho$):** Measures *monotonic* relationships by calculating Pearson correlation on
 
 **Mathematical Justification:** Real estate attributes exhibit non-linear monotonic relationships—for example, adding a 4th bedroom increases property value, but at a diminishing marginal rate compared to adding a 2nd bedroom. Pearson correlation fails to detect non-linear monotonic dependencies, whereas Spearman accurately quantifies these relationships without assuming linearity, allowing us to drop truly redundant features.
 
+### 4.4 EDA Visuals: Joint Correlation Matrix & Feature Selection Execution
+
+Following the theoretical justification for Spearman Rank Correlation (Section 4.3), we executed a comprehensive Exploratory Data Analysis (EDA) on the unified dataset. To analyze inter-variable relationships across all property types simultaneously, we generated a **Joint Spearman Correlation Matrix**. 
+
+The rationale for a unified, joint matrix rather than segmented matrices per property type is directly tied to our global modeling objective: training a single Random Forest architecture capable of generalized pricing logic across the entire residential spectrum. 
+
+*Figure 1: Joint Spearman Correlation Matrix displaying non-linear monotonic relationships between structural attributes, spatial zones, and the target variable (log_price).*
+
+<img width="815" height="611" alt="image" src="https://github.com/user-attachments/assets/baf4ce3f-9389-459e-b983-cc60ef33cfe5" />
+
+This visual and statistical EDA served as the foundation for our multicollinearity mitigation strategies (detailed in Section 6). Rather than relying on a single arbitrary cutoff, we utilized this matrix to test multiple absolute correlation thresholds (0.5, 0.6, and 0.7) to empirically determine the optimal balance between reducing multicollinearity and retaining informative variance. 
+
+Using these thresholds, we executed our feature-dropping logic across our experimental dataset variants:
+*   **Standard Inter-Correlation Filter (Strategy A):** The matrix immediately highlighted highly correlated redundant pairs (e.g., `surface_total` and `surface_covered`). Under this strategy, when a pair crossed the evaluated threshold (0.5, 0.6, or 0.7), we mitigated collinearity by dropping the specific feature that exhibited the lower predictive power (i.e., the lower correlation to the target variable).
+*   **Target-First Smart Selection (Strategy B):** We cross-referenced the inter-feature correlations from this matrix with each feature's direct correlation to the target variable (`log_price`). If a pair exceeded the given threshold (0.5, 0.6, or 0.7), the feature with the weaker predictive relationship to the target was decisively dropped.
+
+Integrating this visual-statistical filtering directly into the data pipeline ensured that only distinct, non-redundant informative variables were passed to the Random Forest ensemble, actively reducing the risk of model overfitting and variance inflation.
+
 ---
 
 ## 5. Model Architecture, Loss Function, and Over-Fitting Mitigations
